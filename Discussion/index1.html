@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discussion Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+        }
+        .header {
+            background-color: #008080; 
+        }
+        .question-card {
+            transition: background-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .question-card:hover {
+            background-color: #e9ecef;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        .btn-primary {
+            background-color: #0d6efd;
+            transition: background-color 0.2s;
+        }
+        .btn-primary:hover {
+            background-color: #0b5ed7;
+        }
+        .btn-danger {
+            background-color: #dc3545;
+            transition: background-color 0.2s;
+        }
+        .btn-danger:hover {
+            background-color: #bb2d3b;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Header -->
+    <header class="header text-white p-4 shadow-md">
+        <h1 class="text-2xl md:text-3xl font-bold">Discussion Portal</h1>
+    </header>
+
+    <main class="flex flex-col md:flex-row gap-6 p-4 md:p-6">
+
+        <!-- Left Pane: Questions List -->
+        <div id="left-pane" class="w-full md:w-1/3 bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+            <div class="flex flex-col sm:flex-row gap-2 mb-4">
+                <button id="new-question-btn" class="btn-primary text-white font-semibold py-2 px-4 rounded-lg w-full sm:w-auto">New Question</button>
+                <input type="text" id="search-input" placeholder="Search questions..." class="border border-gray-300 p-2 rounded-lg flex-grow">
+            </div>
+            <div id="questions-list" class="space-y-3">
+                <!-- Questions will be dynamically inserted here -->
+                <p class="text-gray-500 text-center">No questions yet. Ask one!</p>
+            </div>
+        </div>
+
+        <!-- Right Pane: Content Display -->
+        <div id="right-pane" class="w-full md:w-2/3 bg-white p-4 md:p-6 rounded-lg shadow-sm border border-gray-200">
+            <!-- Content (New Question Form or Question Details) will be dynamically inserted here -->
+        </div>
+
+    </main>
+
+    <!-- Templates (hidden) -->
+    <template id="new-question-form-template">
+        <div class="animate-fade-in">
+            <h2 class="text-2xl font-bold mb-4 text-gray-700">Welcome to Discussion Portal!</h2>
+            <p class="text-gray-600 mb-6">Enter a subject and question to get started.</p>
+            <form id="question-form">
+                <div class="mb-4">
+                    <label for="question-title" class="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+                    <input type="text" id="question-title" name="title" required class="w-full border border-gray-300 p-2 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="e.g., JavaScript Promises">
+                </div>
+                <div class="mb-4">
+                    <label for="question-body" class="block text-sm font-medium text-gray-700 mb-1">Question</label>
+                    <textarea id="question-body" name="question" rows="6" required class="w-full border border-gray-300 p-2 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="e.g., How do I handle multiple async operations?"></textarea>
+                </div>
+                <div class="text-right">
+                    <button type="submit" class="btn-primary text-white font-semibold py-2 px-6 rounded-lg">Submit</button>
+                </div>
+            </form>
+        </div>
+    </template>
+
+    <template id="question-details-template">
+        <div class="animate-fade-in">
+            <div class="mb-6">
+                <h2 class="text-xl font-bold text-gray-700 mb-2">Question</h2>
+                <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                    <h3 id="detail-title" class="text-lg font-semibold mb-2"></h3>
+                    <p id="detail-body" class="text-gray-600 whitespace-pre-wrap"></p>
+                    <div class="text-right mt-4">
+                        <button id="resolve-btn" class="btn-danger text-white font-semibold py-2 px-4 rounded-lg">Resolve</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <h2 class="text-xl font-bold text-gray-700 mb-2">Responses</h2>
+                <div id="responses-container" class="space-y-4">
+                </div>
+            </div>
+
+            <div>
+                <h2 class="text-xl font-bold text-gray-700 mb-2">Add Response</h2>
+                <form id="response-form" class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                    <div class="mb-4">
+                        <label for="response-name" class="block text-sm font-medium text-gray-700 mb-1">Name</label>
+                        <input type="text" id="response-name" name="name" required class="w-full border border-gray-300 p-2 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Your Name">
+                    </div>
+                    <div class="mb-4">
+                        <label for="response-comment" class="block text-sm font-medium text-gray-700 mb-1">Comment</label>
+                        <textarea id="response-comment" name="comment" rows="4" required class="w-full border border-gray-300 p-2 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Your insightful comment..."></textarea>
+                    </div>
+                    <div class="text-right">
+                        <button type="submit" class="btn-primary text-white font-semibold py-2 px-6 rounded-lg">Submit</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </template>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- DOM ELEMENT REFERENCES ---
+        const questionsList = document.getElementById('questions-list');
+        const rightPane = document.getElementById('right-pane');
+        const newQuestionBtn = document.getElementById('new-question-btn');
+        const searchInput = document.getElementById('search-input');
+
+        const newQuestionFormTemplate = document.getElementById('new-question-form-template');
+        const questionDetailsTemplate = document.getElementById('question-details-template');
+
+        let questions = [];
+        let selectedQuestionId = null;
+
+        const saveData = () => {
+            localStorage.setItem('discussionPortalQuestions', JSON.stringify(questions));
+        };
+
+        const loadData = () => {
+            const savedData = localStorage.getItem('discussionPortalQuestions');
+            if (savedData) {
+                questions = JSON.parse(savedData);
+            }
+        };
+
+        // --- RENDER FUNCTIONS ---
+
+        /**
+         * @param {string} [searchTerm='']
+         */
+        const renderQuestionList = (searchTerm = '') => {
+            questionsList.innerHTML = ''; 
+            const lowerCaseSearchTerm = searchTerm.toLowerCase();
+
+            const filteredQuestions = questions.filter(q => 
+                q.title.toLowerCase().includes(lowerCaseSearchTerm) || 
+                q.question.toLowerCase().includes(lowerCaseSearchTerm)
+            );
+
+            if (filteredQuestions.length === 0) {
+                const message = searchTerm ? 'No matching questions found.' : 'No questions yet. Ask one!';
+                questionsList.innerHTML = `<p class="text-gray-500 text-center p-4">${message}</p>`;
+                return;
+            }
+
+            filteredQuestions.forEach(question => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question-card p-4 border border-gray-200 rounded-lg cursor-pointer';
+                questionDiv.dataset.id = question.id;
+                questionDiv.innerHTML = `
+                    <h3 class="font-semibold text-md">${question.title}</h3>
+                    <p class="text-sm text-gray-500 truncate">${question.question}</p>
+                `;
+                // Add click listener to each question card
+                questionDiv.addEventListener('click', () => {
+                    selectedQuestionId = question.id;
+                    renderQuestionDetails(question);
+                });
+                questionsList.appendChild(questionDiv);
+            });
+        };
+
+        /**
+         * @param {object} question 
+         */
+        const renderQuestionDetails = (question) => {
+            rightPane.innerHTML = ''; // Clear pane
+            const detailView = questionDetailsTemplate.content.cloneNode(true);
+
+            // Populate question details
+            detailView.getElementById('detail-title').textContent = question.title;
+            detailView.getElementById('detail-body').textContent = question.question;
+
+            // Populate responses
+            const responsesContainer = detailView.getElementById('responses-container');
+            if (question.responses && question.responses.length > 0) {
+                question.responses.forEach(response => {
+                    const responseDiv = document.createElement('div');
+                    responseDiv.className = 'bg-white p-4 rounded-lg border border-gray-200';
+                    responseDiv.innerHTML = `
+                        <p class="font-semibold text-gray-800">${response.name}</p>
+                        <p class="text-gray-600">${response.comment}</p>
+                    `;
+                    responsesContainer.appendChild(responseDiv);
+                });
+            } else {
+                responsesContainer.innerHTML = '<p class="text-gray-500 text-center">No responses yet.</p>';
+            }
+            
+            rightPane.appendChild(detailView);
+
+            // Add event listener for the new response form
+            const responseForm = rightPane.querySelector('#response-form');
+            responseForm.addEventListener('submit', handleResponseSubmit);
+
+            // Add event listener for the resolve button
+            const resolveBtn = rightPane.querySelector('#resolve-btn');
+            resolveBtn.addEventListener('click', handleResolveQuestion);
+        };
+
+        /**
+         * Renders the new question form in the right pane.
+         */
+        const showNewQuestionForm = () => {
+            selectedQuestionId = null; // Deselect any question
+            rightPane.innerHTML = ''; // Clear pane
+            const formView = newQuestionFormTemplate.content.cloneNode(true);
+            rightPane.appendChild(formView);
+
+            // Add event listener for the question form
+            const questionForm = rightPane.querySelector('#question-form');
+            questionForm.addEventListener('submit', handleQuestionSubmit);
+        };
+
+
+
+        /**
+         * @param {Event} e - The form submission event.
+         */
+        const handleQuestionSubmit = (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const title = form.title.value.trim();
+            const questionText = form.question.value.trim();
+
+            if (title && questionText) {
+                const newQuestion = {
+                    id: Date.now(), // Simple unique ID
+                    title: title,
+                    question: questionText,
+                    responses: []
+                };
+                questions.unshift(newQuestion); // Add to the beginning of the array
+                saveData();
+                renderQuestionList();
+                form.reset();
+                // Automatically select and view the new question
+                selectedQuestionId = newQuestion.id;
+                renderQuestionDetails(newQuestion);
+            }
+        };
+
+        /**
+         * @param {Event} e - The form submission event.
+         */
+        const handleResponseSubmit = (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const name = form.name.value.trim();
+            const comment = form.comment.value.trim();
+
+            if (name && comment && selectedQuestionId) {
+                const question = questions.find(q => q.id === selectedQuestionId);
+                if (question) {
+                    question.responses.push({ name, comment });
+                    saveData();
+                    renderQuestionDetails(question); // Re-render to show the new response
+                }
+            }
+        };
+        
+   
+        const handleResolveQuestion = () => {
+            if (selectedQuestionId) {
+                // Filter out the resolved question
+                questions = questions.filter(q => q.id !== selectedQuestionId);
+                saveData();
+                renderQuestionList();
+                showNewQuestionForm(); // Go back to the default view
+            }
+        };
+
+  
+        loadData();
+
+        // Initial render
+        renderQuestionList();
+        showNewQuestionForm();
+
+        // Setup main event listeners
+        newQuestionBtn.addEventListener('click', showNewQuestionForm);
+        searchInput.addEventListener('input', (e) => renderQuestionList(e.target.value));
+    });
+    </script>
+</body>
+</html>

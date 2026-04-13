@@ -1,0 +1,16 @@
+[
+  {
+    "id": "1",
+    "fullName": "John Doe",
+    "email": "john@codeacademy.com",
+    "password": "$2a$10$example.hash.for.demo.purposes.only",
+    "createdAt": "2025-10-09T10:00:00.000Z"
+  },
+  {
+    "id": "2",
+    "fullName": "Jane Smith",
+    "email": "jane@codeacademy.com",
+    "password": "$2a$10$example.hash.for.demo.purposes.only",
+    "createdAt": "2025-10-09T11:00:00.000Z"
+  }
+]
